@@ -13,3 +13,6 @@ cp .env.example .env
 
 Medusa 백엔드와 storefront를 별도로 실행하고 `.env`의 `BASE_URL`을
 storefront 주소로 지정하세요. 
+
+## Tech Stack
+* Typescript 7.0.2
