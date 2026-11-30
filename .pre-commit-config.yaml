@@ -1,0 +1,41 @@
+minimum_pre_commit_version: '3.2.0'
+default_stages: [pre-commit]
+default_install_hook_types: [pre-commit, commit-msg]
+fail_fast: false
+
+repos:
+  - repo: local
+    hooks:
+      - id: branch-commit-prefix
+        name: Prefix commit message with uppercase branch name
+        language: system
+        entry: node scripts/branch-commit-prefix.mjs
+        stages: [commit-msg]
+        always_run: true
+        require_serial: true
+
+      - id: prettier
+        name: Prettier (auto-format; changes block commit)
+        language: system
+        entry: node node_modules/prettier/bin/prettier.cjs
+        args: [--write, --]
+        files: '\.(ts|tsx|mts|cts)$'
+        types: [file]
+        require_serial: true
+
+      - id: eslint
+        name: ESLint (auto-fix, cyclomatic and cognitive complexity)
+        language: system
+        entry: node node_modules/eslint/bin/eslint.js
+        args: [--fix, --max-warnings=0, --]
+        files: '\.(ts|tsx|mts|cts)$'
+        types: [file]
+        require_serial: true
+
+      - id: typescript-typecheck
+        name: TypeScript 7 typecheck
+        language: system
+        entry: node node_modules/typescript7/bin/tsc --noEmit
+        pass_filenames: false
+        always_run: true
+        require_serial: true
