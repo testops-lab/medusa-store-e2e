@@ -80,9 +80,9 @@ test('[TC-10] 상품명 검색어와 정렬이 함께 적용되고, 사용자가
       await page.getByText(label, { exact: true }).click();
 
       // Then: 검색어 '린넨'이 유지되며 일치하는 상품 3개만 선택한 기준으로 표시된다.
-      await expect(searchbox, `${caseName}: 검색어`).toHaveValue('린넨');
+      await expect(searchbox).toHaveValue('린넨');
       await expect(page.getByLabel(label, { exact: true })).toBeChecked();
-      await expect(productCards, `${caseName}: 상품 수`).toHaveCount(3);
+      await expect(productCards).toHaveCount(products.length);
       await expect(productCards.getByTestId('product-title')).toHaveText(
         products,
       );
