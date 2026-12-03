@@ -61,6 +61,7 @@ test('메인 페이지 검증', async ({ page }) => {
    ```typescript
    page.locator('input[type="radio"][value="product/sort/created_at:desc"]')
    ```
+6. 1개의 테스트 내에서 동일한 형식의 검증을 반복하여 수행할 때에는 for문을 활용하되, 테스트 리포트 또는 로그에서 for문 내 각각의 루프를 식별할 수 있도록 한다.
 
 
 ### 리팩터링 지침
