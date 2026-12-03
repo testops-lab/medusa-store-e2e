@@ -26,17 +26,12 @@ test('[TC-02] 첫 진입 시 신상품 순으로 자동 정렬되어 표시되�
   ];
 
   // Then: 신상품순이 선택된 상태에서 상품 목록이 신상품 순으로 표시된다.
-  await expect(
-    page.locator('input[type="radio"][value="product/sort/created_at:desc"]'),
-  ).toBeChecked();
-  await expect(productCards.getByTestId('product-title')).toHaveText(
-    expectedProducts.map(({ name }) => name),
-  );
+  await expect(page.getByLabel('신상품순', { exact: true })).toBeChecked();
 
   // Then: 각 상품 카드의 상품명, 이미지, 가격이 표시된다.
   for (const [index, { name, price }] of expectedProducts.entries()) {
     const card = productCards.nth(index);
-    await expect(card.getByTestId('product-title')).toBeVisible();
+    await expect(card.getByTestId('product-title')).toHaveText(name);
     const image = card.locator('img');
     await expect(image).toBeVisible();
     await expect(image).toHaveAttribute(
