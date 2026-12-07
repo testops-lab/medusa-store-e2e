@@ -36,6 +36,10 @@ test('[TC-02] 첫 진입 시 신상품 순으로 자동 정렬되어 표시되�
 
     // 옵션 중 최종 판매가가 가장 낮은 가격이 표시된다.
     const minPrice = Math.min(...variants.map(({ price }) => price));
-    await expect(card.getByTestId('price')).toHaveText(minPrice.toString());
+    const expectedPrice = minPrice.toLocaleString('ko-KR', {
+      style: 'currency',
+      currency: 'KRW',
+    });
+    await expect(card.getByTestId('price')).toHaveText(expectedPrice);
   }
 });
