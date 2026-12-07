@@ -61,7 +61,7 @@
       page.locator('input[type="radio"][value="product/sort/created_at:desc"]')
       ```
 
-6. 1개의 테스트 내에서 동일한 형식의 검증을 반복하여 수행할 때에는 for문을 활용하되, 테스트 리포트 또는 로그에서 for문 내 각각의 루프를 식별할 수 있도록 한다. 이 때 `expect()` 함수의 메세지 파라미터는 불필요하게 셋팅하지 않는다.
+6. 1개의 테스트 내에서 동일한 형식의 검증을 반복하여 수행할 때에는 for문을 활용하되, 테스트 리포트 또는 로그에서 for문 내 각각의 루프를 식별할 수 있도록 한다.
 7. 테스트 코드에 매직 넘버를 작성하지 않는다. <br>
   예)
    ```typescript
@@ -95,7 +95,22 @@
      });
    }
    ```
-
+8. 변수/상수 정의와 변수/상수 사용처는 최대한 가까이 위치시킨다.
+    ```typescript
+    const sizeButton = page.getByRole('button', {
+        name: `${size} (${filteredProducts.length})`,
+        exact: true,
+    });
+    ... /// Lines Of Code 20
+    sizeButton.click(); // 상수 정의와 사용처가 멀리 떨어져 있음 (X)
+    ```
+    ```typescript
+    const sizeButton = page.getByRole('button', {
+        name: `${size} (${filteredProducts.length})`,
+        exact: true,
+    });
+    sizeButton.click(); // 상수 사용처 바로 위에 상수가 정의되어 있음 (O)
+    ```
 
 
 ### 리팩터링 지침
