@@ -1,7 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '@fixtures/list-products';
+import {
+  countProductsByCategory,
+  countProductsBySize,
+  getProductPriceRange,
+} from '@services/list-products';
+import { Category, Size } from '@shared/enums';
 
 test('[TC-01] Store에서 제공하는 정렬 및 필터를 확인한다.', async ({
   page,
+  products,
 }) => {
   // Given: 검색어, 필터, 사용자 지정 정렬을 초기화한 상태에서 시작한다.
   await page.goto(process.env.STOREFRONT_PATH || '/');
@@ -27,25 +35,20 @@ test('[TC-01] Store에서 제공하는 정렬 및 필터를 확인한다.', asyn
   }
 
   // Then: 가격 슬라이더가 표시된다. 가격 슬라이더의 최솟값은 전체 상품 목록에서 제일 저렴한 상품의 가격이고, 최댓값은 제일 비싼 상품의 가격으로 표시된다.
-  const priceRange = { min: '21000', max: '42000' };
+  const priceRange = getProductPriceRange(products);
   await expect(page.getByRole('slider', { name: '최소가격' })).toHaveAttribute(
     'aria-valuenow',
-    priceRange.min,
+    String(priceRange.min),
   );
   await expect(page.getByRole('slider', { name: '최대가격' })).toHaveAttribute(
     'aria-valuenow',
-    priceRange.max,
+    String(priceRange.max),
   );
 
   // Then: 사이즈 필터가 표시된다. 사이즈 필터와 각 사이즈 옵션을 보유한 상품의 개수가 표시된다.
-  const sizeCounts = [
-    { size: 'XL', count: 4 },
-    { size: 'L', count: 3 },
-    { size: 'M', count: 3 },
-    { size: 'S', count: 4 },
-  ];
   await expect(page.getByRole('heading', { name: /사이즈/ })).toBeVisible();
-  for (const { size, count } of sizeCounts) {
+  for (const size of Object.values(Size)) {
+    const count = countProductsBySize(products, size);
     await test.step(`사이즈 필터: ${size} (${count})`, async () => {
       await expect(
         page.getByRole('button', { name: `${size} (${count})`, exact: true }),
@@ -54,13 +57,8 @@ test('[TC-01] Store에서 제공하는 정렬 및 필터를 확인한다.', asyn
   }
 
   // Then: 카테고리 필터와 각 카테고리에 소속된 상품의 개수가 표시된다.
-  const categoryCounts = [
-    { category: 'Shirts', count: 3 },
-    { category: 'Sweatpants', count: 3 },
-    { category: 'Pants', count: 2 },
-    { category: 'Sweatshirts', count: 1 },
-  ];
-  for (const { category, count } of categoryCounts) {
+  for (const category of Object.values(Category)) {
+    const count = countProductsByCategory(products, category);
     await test.step(`카테고리 필터: ${category} (${count})`, async () => {
       await expect(
         page.getByRole('checkbox', {

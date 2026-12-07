@@ -6,13 +6,13 @@
     "paths": {
       "@api/*": ["./api/*"],
       "@shared/*": ["./shared/*"],
-      "@fixtures/*": ["./fixtures/*"]
-
+      "@fixtures/*": ["./fixtures/*"],
+      "@services/*": ["./services/*"]
     },
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["playwright.config.ts", "api/**/*.ts", "shared/**/*.ts", "tests/**/*.ts", "fixtures/**/*.ts"]
+  "include": ["playwright.config.ts", "api/**/*.ts", "shared/**/*.ts", "tests/**/*.ts", "fixtures/**/*.ts", "services/**/*.ts"]
 }
