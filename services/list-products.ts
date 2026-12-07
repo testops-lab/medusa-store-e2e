@@ -17,6 +17,15 @@ export function filterProductsBySize(
   );
 }
 
+export function filterProductsByCategory(
+  products: ProductDto[],
+  category: Category,
+): ProductDto[] {
+  return products.filter((product) =>
+    product.categories.some(({ name }) => name === category),
+  );
+}
+
 export function getProductPriceRange(products: ProductDto[]): {
   min: number;
   max: number;
@@ -38,16 +47,12 @@ export function countProductsBySize(
   products: ProductDto[],
   size: Size,
 ): number {
-  return products.filter((product) =>
-    product.variants.some((variant) => variant.size === size),
-  ).length;
+  return filterProductsBySize(products, size).length;
 }
 
 export function countProductsByCategory(
   products: ProductDto[],
   category: Category,
 ): number {
-  return products.filter((product) =>
-    product.categories.some(({ name }) => name === category),
-  ).length;
+  return filterProductsByCategory(products, category).length;
 }
