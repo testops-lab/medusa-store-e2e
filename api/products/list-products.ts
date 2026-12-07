@@ -31,7 +31,11 @@ export async function listProducts(): Promise<ProductDto[]> {
 
   const response = await storeApiClient.request(url, { method: 'GET' });
   if (!response.ok) {
-    throw new Error(`GET /store/products failed (HTTP ${response.status})`);
+    const body = await response.text();
+    console.error(
+      `GET /store/products failed: url=${url} status=${response.status} body=${body}`,
+    );
+    throw new Error('GET /store/products failed');
   }
 
   const { products }: { products: StoreProduct[] } = await response.json();
