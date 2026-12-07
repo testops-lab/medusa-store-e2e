@@ -1,7 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '@fixtures/list-products';
+import {
+  filterProductsBySize,
+  getProductPriceRange,
+  countProductsBySize,
+  countProductsByCategory,
+} from '@services/list-products';
+import { Size, Category } from '@shared/enums';
 
 test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 표시되는지 확인한다. 검색 조건에 맞게 가격 슬라이더, 사이즈/카테고리 필터가 변경되는지 확인한다.', async ({
   page,
+  products,
 }) => {
   // Given: 검색어, 필터, 사용자 지정 정렬을 초기화한 상태에서 시작한다.
   await page.goto(process.env.STOREFRONT_PATH || '/');
@@ -11,77 +20,43 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
   await page.getByRole('link', { name: 'Store', exact: true }).click();
 
   // When: S, M, L, XL을 하나씩 선택해 상품을 확인한다.
-  const sizeCases = [
-    {
-      size: 'S',
-      visibleSizes: ['S (4)', 'M (1)', 'L (1)', 'XL (1)'],
-      categories: ['Shirts (2)', 'Pants (1)', 'Sweatshirts (1)'],
-      minPrice: '27000',
-      maxPrice: '42000',
-      products: [
-        '트레이닝 스웨트셔츠',
-        '린넨 트레이닝 팬츠',
-        '베이직 클래식 린넨 셔츠',
-        '베이직 셔츠',
-      ],
-    },
-    {
-      size: 'M',
-      visibleSizes: ['S (1)', 'M (3)', 'L (1)', 'XL (1)'],
-      categories: ['Shirts (2)', 'Sweatpants (1)'],
-      minPrice: '33000',
-      maxPrice: '42000',
-      products: [
-        '트레이닝 스웨트팬츠',
-        '베이직 클래식 프리미엄 린넨 셔츠',
-        '베이직 클래식 린넨 셔츠',
-      ],
-    },
-    {
-      size: 'L',
-      visibleSizes: ['S (1)', 'M (1)', 'L (3)'],
-      categories: ['Pants (1)', 'Shirts (1)', 'Sweatpants (1)'],
-      minPrice: '36000',
-      maxPrice: '39000',
-      products: [
-        '기모 스웨트팬츠',
-        '린넨 트레이닝 팬츠',
-        '베이직 클래식 프리미엄 린넨 셔츠',
-      ],
-    },
-    {
-      size: 'XL',
-      visibleSizes: ['S (1)', 'M (1)', 'XL (4)'],
-      categories: ['Sweatpants (2)', 'Pants (1)', 'Sweatshirts (1)'],
-      minPrice: '21000',
-      maxPrice: '33000',
-      products: [
-        '라온 스웨트팬츠',
-        '코튼 팬츠',
-        '트레이닝 스웨트셔츠',
-        '트레이닝 스웨트팬츠',
-      ],
-    },
-  ];
   const productCards = page.getByTestId('product-wrapper');
   const minSlider = page.getByRole('slider', { name: '최소가격' });
   const maxSlider = page.getByRole('slider', { name: '최대가격' });
   await expect(page.getByRole('heading', { name: /사이즈/ })).toBeVisible();
 
   const appliedFilters = page.getByTestId('current-refinements');
-  for (const {
-    size,
-    products,
-    minPrice,
-    maxPrice,
-    categories,
-    visibleSizes,
-  } of sizeCases) {
+  for (const size of [Size.S, Size.M, Size.L, Size.XL]) {
     await test.step(`${size} 사이즈`, async () => {
+      const filteredProducts = filterProductsBySize(products, size);
+
+      const titles = filteredProducts
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .map((product) => product.title);
+
+      const { min, max } = getProductPriceRange(filteredProducts);
+
+      const visibleSizes = Object.values(Size)
+        .map((option) => ({
+          option,
+          count: countProductsBySize(filteredProducts, option),
+        }))
+        .filter(({ count }) => count > 0)
+        .map(({ option, count }) => `${option} (${count})`);
+
+      const visibleCategories = Object.values(Category)
+        .map((category) => ({
+          category,
+          count: countProductsByCategory(filteredProducts, category),
+        }))
+        .filter(({ count }) => count > 0)
+        .map(({ category, count }) => `${category} (${count})`);
+
       const sizeButton = page.getByRole('button', {
-        name: `${size} (${products.length})`,
+        name: `${size} (${titles.length})`,
         exact: true,
       });
+
       // Then: 사이즈 옆에 해당 옵션을 보유한 상품 수가 표시된다.
       await expect(sizeButton).toBeVisible();
       await sizeButton.click();
@@ -99,16 +74,16 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
 
       // Then: 해당 사이즈가 있는 상품만 신상품 순으로 표시된다.
       await expect(page.getByLabel('신상품순', { exact: true })).toBeChecked();
-      await expect(productCards).toHaveCount(products.length);
+      await expect(productCards).toHaveCount(titles.length);
       await expect(productCards.getByTestId('product-title')).toHaveText(
-        products,
+        titles,
       );
 
       // Then: 가격 슬라이더에 선택한 사이즈 상품의 최저가와 최고가가 표시된다.
       await expect(minSlider).toBeVisible();
       await expect(maxSlider).toBeVisible();
-      await expect(minSlider).toHaveAttribute('aria-valuenow', minPrice);
-      await expect(maxSlider).toHaveAttribute('aria-valuenow', maxPrice);
+      await expect(minSlider).toHaveAttribute('aria-valuenow', String(min));
+      await expect(maxSlider).toHaveAttribute('aria-valuenow', String(max));
 
       // Then: 사이즈 버튼 옆에 현재 목록에서 그 사이즈로 구매할 수 있는 상품 수가 표시된다.
       await expect(page.getByRole('heading', { name: /사이즈/ })).toBeVisible();
@@ -127,8 +102,8 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
       const categoryOptions = page.getByRole('checkbox', {
         name: /^(Shirts|Pants|Sweatshirts|Sweatpants) \(\d+\)$/,
       });
-      await expect(categoryOptions).toHaveCount(categories.length);
-      for (const name of categories) {
+      await expect(categoryOptions).toHaveCount(visibleCategories.length);
+      for (const name of visibleCategories) {
         await expect(
           page.getByRole('checkbox', { name, exact: true }),
         ).toBeVisible();

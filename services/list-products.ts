@@ -8,6 +8,15 @@ export function filterProductsBySearchTerm(
   return products.filter((product) => product.title.includes(searchTerm));
 }
 
+export function filterProductsBySize(
+  products: ProductDto[],
+  size: Size,
+): ProductDto[] {
+  return products.filter((product) =>
+    product.variants.some((variant) => variant.size === size),
+  );
+}
+
 export function getProductPriceRange(products: ProductDto[]): {
   min: number;
   max: number;
