@@ -19,49 +19,26 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('link', { name: 'Store', exact: true }).click();
 
-  // When: S, M, L, XL을 하나씩 선택해 상품을 확인한다.
-  const productCards = page.getByTestId('product-wrapper');
-  const minSlider = page.getByRole('slider', { name: '최소가격' });
-  const maxSlider = page.getByRole('slider', { name: '최대가격' });
+  // Then: 사이즈 필터가 표시된다.
   await expect(page.getByRole('heading', { name: /사이즈/ })).toBeVisible();
 
-  const appliedFilters = page.getByTestId('current-refinements');
   for (const size of [Size.S, Size.M, Size.L, Size.XL]) {
     await test.step(`${size} 사이즈`, async () => {
+      // Then: 사이즈 옆에 해당 옵션을 보유한 상품 수가 표시된다.
       const filteredProducts = filterProductsBySize(products, size);
 
-      const titles = filteredProducts
-        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-        .map((product) => product.title);
-
-      const { min, max } = getProductPriceRange(filteredProducts);
-
-      const visibleSizes = Object.values(Size)
-        .map((option) => ({
-          option,
-          count: countProductsBySize(filteredProducts, option),
-        }))
-        .filter(({ count }) => count > 0)
-        .map(({ option, count }) => `${option} (${count})`);
-
-      const visibleCategories = Object.values(Category)
-        .map((category) => ({
-          category,
-          count: countProductsByCategory(filteredProducts, category),
-        }))
-        .filter(({ count }) => count > 0)
-        .map(({ category, count }) => `${category} (${count})`);
-
       const sizeButton = page.getByRole('button', {
-        name: `${size} (${titles.length})`,
+        name: `${size} (${filteredProducts.length})`,
         exact: true,
       });
 
-      // Then: 사이즈 옆에 해당 옵션을 보유한 상품 수가 표시된다.
       await expect(sizeButton).toBeVisible();
+
+      // When: 사이즈를 선택한다.
       await sizeButton.click();
 
       // Then: 적용된 필터 목록에 선택한 사이즈가 표시된다.
+      const appliedFilters = page.getByTestId('current-refinements');
       await expect(
         appliedFilters.getByText('적용된 필터', { exact: true }),
       ).toBeVisible();
@@ -74,12 +51,19 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
 
       // Then: 해당 사이즈가 있는 상품만 신상품 순으로 표시된다.
       await expect(page.getByLabel('신상품순', { exact: true })).toBeChecked();
+      const titles = filteredProducts
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .map((product) => product.title);
+      const productCards = page.getByTestId('product-wrapper');
       await expect(productCards).toHaveCount(titles.length);
       await expect(productCards.getByTestId('product-title')).toHaveText(
         titles,
       );
 
       // Then: 가격 슬라이더에 선택한 사이즈 상품의 최저가와 최고가가 표시된다.
+      const { min, max } = getProductPriceRange(filteredProducts);
+      const minSlider = page.getByRole('slider', { name: '최소가격' });
+      const maxSlider = page.getByRole('slider', { name: '최대가격' });
       await expect(minSlider).toBeVisible();
       await expect(maxSlider).toBeVisible();
       await expect(minSlider).toHaveAttribute('aria-valuenow', String(min));
@@ -90,6 +74,13 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
       const sizeButtons = page.getByRole('button', {
         name: /^(S|M|L|XL) \(\d+\)$/,
       });
+      const visibleSizes = Object.values(Size)
+        .map((option) => ({
+          option,
+          count: countProductsBySize(filteredProducts, option),
+        }))
+        .filter(({ count }) => count > 0)
+        .map(({ option, count }) => `${option} (${count})`);
       await expect(sizeButtons).toHaveCount(visibleSizes.length);
       for (const name of visibleSizes) {
         await expect(
@@ -102,6 +93,13 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
       const categoryOptions = page.getByRole('checkbox', {
         name: /^(Shirts|Pants|Sweatshirts|Sweatpants) \(\d+\)$/,
       });
+      const visibleCategories = Object.values(Category)
+        .map((category) => ({
+          category,
+          count: countProductsByCategory(filteredProducts, category),
+        }))
+        .filter(({ count }) => count > 0)
+        .map(({ category, count }) => `${category} (${count})`);
       await expect(categoryOptions).toHaveCount(visibleCategories.length);
       for (const name of visibleCategories) {
         await expect(
@@ -109,6 +107,7 @@ test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 
         ).toBeVisible();
       }
 
+      // 선택한 사이즈 필터를 해제한다.
       await sizeButton.click();
     });
   }
