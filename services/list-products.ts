@@ -1,6 +1,13 @@
 import type { ProductDto } from '@api/products/list-products';
 import type { Category, Size } from '@shared/enums';
 
+export function filterProductsBySearchTerm(
+  products: ProductDto[],
+  searchTerm: string,
+): ProductDto[] {
+  return products.filter((product) => product.title.includes(searchTerm));
+}
+
 export function getProductPriceRange(products: ProductDto[]): {
   min: number;
   max: number;
