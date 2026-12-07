@@ -5,12 +5,14 @@
     "moduleResolution": "NodeNext",
     "paths": {
       "@api/*": ["./api/*"],
-      "@shared/*": ["./shared/*"]
+      "@shared/*": ["./shared/*"],
+      "@fixtures/*": ["./fixtures/*"]
+
     },
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["playwright.config.ts", "api/**/*.ts", "shared/**/*.ts", "tests/**/*.ts"]
+  "include": ["playwright.config.ts", "api/**/*.ts", "shared/**/*.ts", "tests/**/*.ts", "fixtures/**/*.ts"]
 }
