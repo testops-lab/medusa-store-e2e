@@ -2,15 +2,15 @@ import { storeApiClient } from '@api/api-clients/store-api-client';
 import { krRegionId } from '@shared/constants';
 
 interface StoreProduct {
-  id: string;
-  title: string;
-  handle: string;
-  thumbnail: string | null;
-  created_at: string;
-  categories: Record<string, unknown>[];
+  id: string; // 상품 식별자
+  title: string; // 상품명
+  handle: string; // 상품 slug
+  thumbnail: string | null; // 썸네일 url
+  created_at: string; // 상품등록일자
+  categories: Record<string, unknown>[]; // 상품 카테고리 목록
   variants: {
-    title: string;
-    calculated_price: { calculated_amount: number };
+    title: string; // 상품 옵션명 예) S, M, L, XL
+    calculated_price: { calculated_amount: number }; // 옵션 별 판매가
   }[];
 }
 
