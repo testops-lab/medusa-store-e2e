@@ -1,0 +1,50 @@
+import { storeApiClient } from '@api/api-clients/store-api-client';
+import { krRegionId } from '@shared/constants';
+
+interface StoreProduct {
+  id: string;
+  title: string;
+  handle: string;
+  thumbnail: string | null;
+  created_at: string;
+  categories: Record<string, unknown>[];
+  variants: {
+    title: string;
+    calculated_price: { calculated_amount: number };
+  }[];
+}
+
+export interface ProductDto {
+  id: string;
+  title: string;
+  handle: string;
+  thumbnail: string | null;
+  createdAt: string;
+  categories: StoreProduct['categories'];
+  variants: { size: string; price: number }[];
+}
+
+export async function listProducts(): Promise<ProductDto[]> {
+  const url = new URL('/store/products', process.env.MEDUSA_BACKEND_URL);
+  url.searchParams.set('region_id', krRegionId);
+  url.searchParams.set('fields', '*categories,*variants.calculated_price');
+
+  const response = await storeApiClient.request(url, { method: 'GET' });
+  if (!response.ok) {
+    throw new Error(`GET /store/products failed (HTTP ${response.status})`);
+  }
+
+  const { products }: { products: StoreProduct[] } = await response.json();
+  return products.map((product) => ({
+    id: product.id,
+    title: product.title,
+    handle: product.handle,
+    thumbnail: product.thumbnail,
+    createdAt: product.created_at,
+    categories: product.categories,
+    variants: product.variants.map((variant) => ({
+      size: variant.title,
+      price: variant.calculated_price.calculated_amount,
+    })),
+  }));
+}
