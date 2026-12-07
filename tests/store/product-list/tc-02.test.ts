@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { productImageUrl } from '../../shared/constants';
+import { productImageUrl } from '@shared/constants';
 
 test('[TC-02] 첫 진입 시 신상품 순으로 자동 정렬되어 표시되는지 확인한다.', async ({
   page,
