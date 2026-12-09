@@ -9,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 1 : 4,
   timeout: 5_000,
   expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
@@ -25,6 +25,6 @@ export default defineConfig({
     { name: 'desktop-safari', use: { ...devices['Desktop Safari'] } },
     { name: 'desktop-edge', use: { ...devices['Desktop Edge'] } },
     { name: 'galaxy-chrome', use: { ...devices['Galaxy S24'] } },
-    { name: 'iphone-safari',  use: { ...devices['iPhone 16'] } },
+    { name: 'iphone-safari', use: { ...devices['iPhone 16'] } },
   ],
 });
