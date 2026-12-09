@@ -5,7 +5,7 @@ import {
   countProductsBySize,
   filterProductsBySearchTerm,
   getProductPriceRange,
-} from '@services/list-products';
+} from '@services/products/list-products';
 import { Category, Size } from '@shared/enums';
 
 test('[TC-03] 상품명 검색 결과가 신상품 순으로 자동 정렬되는지 확인한다.', async ({

@@ -6,7 +6,7 @@ import {
   filterProductsBySearchTerm,
   filterProductsBySize,
   getProductPriceRange,
-} from '@services/list-products';
+} from '@services/products/list-products';
 import { Category, Size } from '@shared/enums';
 
 test('[TC-11] 상품명 검색어와 사이즈 필터를 함께 적용하면 두 조건을 모두 만족하는 상품만 표시되는지 확인한다. 검색 조건에 맞게 가격 슬라이더, 사이즈/카테고리 필터가 변경되는지 확인한다.', async ({
