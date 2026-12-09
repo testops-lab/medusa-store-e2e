@@ -1,4 +1,4 @@
-import { storeApiClient } from '@api/api-clients/store-api-client';
+import { storeApiClient } from '@api/store/api-client';
 import { krRegionId } from '@shared/constants';
 
 interface StoreProduct {
@@ -13,6 +13,7 @@ interface StoreProduct {
   variants: {
     title: string; // 상품 옵션명 예) S, M, L, XL
     calculated_price: { calculated_amount: number }; // 옵션 별 판매가
+    sku: string; // 상품 옵션 식별 코드 ex) basic-shirt-s
   }[];
 }
 
@@ -25,7 +26,7 @@ export interface ProductDto {
   thumbnail: string | null;
   createdAt: string;
   categories: StoreProduct['categories'];
-  variants: { size: string; price: number }[];
+  variants: { size: string; price: number; sku: string }[];
 }
 
 export async function listProducts(): Promise<ProductDto[]> {
@@ -58,6 +59,7 @@ export async function listProducts(): Promise<ProductDto[]> {
     variants: product.variants.map((variant) => ({
       size: variant.title,
       price: variant.calculated_price.calculated_amount,
+      sku: variant.sku,
     })),
   }));
 }
