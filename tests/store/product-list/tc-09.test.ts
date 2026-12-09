@@ -107,6 +107,7 @@ test('[TC-09] 카테고리를 선택하면 해당 카테고리에 등록된 상�
 
       // 선택한 카테고리 필터를 해제한다.
       await categoryCheckbox.uncheck();
+      await expect(productCards).toHaveCount(products.length);
     });
   }
 });
