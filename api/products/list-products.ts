@@ -4,6 +4,8 @@ import { krRegionId } from '@shared/constants';
 interface StoreProduct {
   id: string; // 상품 식별자
   title: string; // 상품명
+  description: string | null;
+  images: { url: string }[];
   handle: string; // 상품 slug
   thumbnail: string | null; // 썸네일 url
   created_at: string; // 상품등록일자
@@ -17,6 +19,8 @@ interface StoreProduct {
 export interface ProductDto {
   id: string;
   title: string;
+  description: string | null;
+  images: StoreProduct['images'];
   handle: string;
   thumbnail: string | null;
   createdAt: string;
@@ -27,7 +31,10 @@ export interface ProductDto {
 export async function listProducts(): Promise<ProductDto[]> {
   const url = new URL('/store/products', process.env.MEDUSA_BACKEND_URL);
   url.searchParams.set('region_id', krRegionId);
-  url.searchParams.set('fields', '*categories,*variants.calculated_price');
+  url.searchParams.set(
+    'fields',
+    '+description,*images,*categories,*variants.calculated_price',
+  );
 
   const response = await storeApiClient.request(url, { method: 'GET' });
   if (!response.ok) {
@@ -42,6 +49,8 @@ export async function listProducts(): Promise<ProductDto[]> {
   return products.map((product) => ({
     id: product.id,
     title: product.title,
+    description: product.description,
+    images: product.images,
     handle: product.handle,
     thumbnail: product.thumbnail,
     createdAt: product.created_at,

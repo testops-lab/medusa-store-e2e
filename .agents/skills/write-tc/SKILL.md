@@ -25,6 +25,7 @@ description: 자연어로 작성되어있는 테스트케이스를 playwright �
    | 스토어 | store| 
    | 어드민 | admin |
    | 상품 목록 조회 | product-list |
+   | 상품 상세 조회 | product-detail |
    | 장바구니 담기 | cart-add |
    | 장바구니 수정/삭제 | cart-update |
 
