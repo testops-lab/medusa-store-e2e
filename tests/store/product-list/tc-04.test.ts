@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from '@fixtures/list-products';
-import { getProductPriceRange } from '@services/list-products';
+import { getProductPriceRange } from '@services/products/list-products';
 
 test('[TC-04] 낮은가격 순을 선택하면 상품이 가격 오름차순으로 표시되는지 확인한다.', async ({
   page,

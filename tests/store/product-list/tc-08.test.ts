@@ -5,7 +5,7 @@ import {
   getProductPriceRange,
   countProductsBySize,
   countProductsByCategory,
-} from '@services/list-products';
+} from '@services/products/list-products';
 import { Size, Category } from '@shared/enums';
 
 test('[TC-08] 사이즈를 선택하면 해당 사이즈가 등록된 상품이 표시되는지 확인한다. 검색 조건에 맞게 가격 슬라이더, 사이즈/카테고리 필터가 변경되는지 확인한다.', async ({

@@ -5,7 +5,7 @@ import {
   countProductsBySize,
   filterProductsByCategory,
   getProductPriceRange,
-} from '@services/list-products';
+} from '@services/products/list-products';
 import { Category, Size } from '@shared/enums';
 
 test('[TC-09] 카테고리를 선택하면 해당 카테고리에 등록된 상품이 표시되는지 확인한다. 검색 조건에 맞게 가격 슬라이더, 사이즈필터가 변경되는지 확인한다.', async ({
@@ -107,6 +107,7 @@ test('[TC-09] 카테고리를 선택하면 해당 카테고리에 등록된 상�
 
       // 선택한 카테고리 필터를 해제한다.
       await categoryCheckbox.uncheck();
+      await expect(productCards).toHaveCount(products.length);
     });
   }
 });

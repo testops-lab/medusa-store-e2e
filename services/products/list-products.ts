@@ -1,4 +1,4 @@
-import type { ProductDto } from '@api/products/list-products';
+import type { ProductDto } from '@api/store/products/list-products';
 import type { Category, Size } from '@shared/enums';
 
 export function filterProductsBySearchTerm(

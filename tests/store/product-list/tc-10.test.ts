@@ -3,7 +3,7 @@ import { test } from '@fixtures/list-products';
 import {
   filterProductsBySearchTerm,
   getProductPriceRange,
-} from '@services/list-products';
+} from '@services/products/list-products';
 
 test('[TC-10] 상품명 검색어와 정렬이 함께 적용되고, 사용자가 선택한 정렬이 관련도 순보다 우선하는지 확인한다.', async ({
   page,

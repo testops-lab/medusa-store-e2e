@@ -4,7 +4,7 @@ import {
   countProductsByCategory,
   countProductsBySize,
   getProductPriceRange,
-} from '@services/list-products';
+} from '@services/products/list-products';
 import { Category, Size } from '@shared/enums';
 
 test('[TC-01] Store에서 제공하는 정렬 및 필터를 확인한다.', async ({
