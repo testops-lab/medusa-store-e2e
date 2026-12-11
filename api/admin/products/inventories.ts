@@ -8,7 +8,6 @@ export type InventoryItemDto = {
 
 type InventoryItem = {
   id: string;
-  stocked_quantity: number;
   location_levels: { location_id: string; stocked_quantity: number }[];
 };
 
@@ -37,7 +36,7 @@ export async function getInventoryItem(sku: string): Promise<InventoryItemDto> {
 
   return {
     inventoryItemId: item.id,
-    stockedQuantity: item.stocked_quantity,
+    stockedQuantity: location.stocked_quantity,
     locationId: location.location_id,
   };
 }
