@@ -1,13 +1,13 @@
 ---
-name: write-tc
+name: playwright-tc
 description: 자연어로 작성되어있는 테스트케이스를 playwright 으로 구현한다.
 ---
 
 ### 스킬 호출 규칙
-* 사용자는 `/write-tc TC-02` 와 같이 테스트케이스 식별자를 파라미터로 넘겨주면서 스킬을 호출한다.
+* 사용자는 `/playwright-tc TC-02` 와 같이 테스트케이스 식별자를 파라미터로 넘겨주면서 스킬을 호출한다.
 * 사용자가 테스트케이스 식별자 없이 스킬을 호출하면 테스트케이스 식별자 파라미터가 누락되었다고 경고한 후 스킬을 종료한다.
-* `/write-tc TC-02` 와 같이 호출한 경우 아래에 작성되어있는 playwright 테스트 구현 절차를 따른다.
-* `/write-tc TC-02 TC-03` 와 같이 여러 개의 TC 작성을 호출한 경우 한꺼번에 모든 테스트케이스를 작성하지 않고 1개 단위로 playwright 테스트 구현 절차 완료 및 사용자 승인받기를 반복한다.
+* `/playwright-tc TC-02` 와 같이 호출한 경우 아래에 작성되어있는 playwright 테스트 구현 절차를 따른다.
+* `/playwright-tc TC-02 TC-03` 와 같이 여러 개의 TC 작성을 호출한 경우 한꺼번에 모든 테스트케이스를 작성하지 않고 1개 단위로 playwright 테스트 구현 절차 완료 및 사용자 승인받기를 반복한다.
 
 
 ### playwright 테스트 구현 절차
@@ -25,6 +25,7 @@ description: 자연어로 작성되어있는 테스트케이스를 playwright �
    | 스토어 | store| 
    | 어드민 | admin |
    | 상품 목록 조회 | product-list |
+   | 상품 상세 조회 | product-detail |
    | 장바구니 담기 | cart-add |
    | 장바구니 수정/삭제 | cart-update |
 
